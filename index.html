@@ -169,7 +169,7 @@ function R(){
  }
  else if(V.n==='admin'){
   var am=MSG;MSG='';h=bar('لوحة الإدارة',0,1)+'<main>'+(am?'<p class="ok center">'+am+'</p>':'')+'<button class="b" style="margin:0 0 6px" onclick="go({n:\'stats\'})">📊 الإحصائيات</button><button class="b" style="margin:0 0 6px;background:transparent;color:var(--pri);border:1.5px solid var(--pri);box-shadow:none" onclick="go({n:\'manage\'})">⚙️ إدارة الفرق والقادة</button><button class="b" style="margin:0 0 6px;background:transparent;color:var(--pri);border:1.5px solid var(--pri);box-shadow:none" onclick="go({n:\'follow\'})">📊 متابعة الغياب والتأخر</button>'+todayBox()+excelBox()+'<h2>الفرق</h2>'+
-   (S.teams.map(function(t){return'<div class="card"><div class="t">🚩 '+esc(t.name)+'<small>القسم: '+secOf(t)[1]+' · عدد القادة: '+t.leaders.length+'</small></div><button class="s" onclick="go({n:\'assign\',t:\''+t.id+'\'})">القادة</button></div>'}).join('')||'<p class="center">لا توجد فرق</p>')+
+   (S.teams.map(function(t){return'<div class="card"><div class="t">🚩 '+esc(t.name)+'<small>القسم: '+secOf(t)[1]+' · عدد القادة: '+t.leaders.length+'</small></div><button class="s" onclick="go({n:\'assign\',t:\''+t.id+'\'})">القادة</button><button class="d" title="حذف الفرقة" onclick="delTeam(\''+t.id+'\')">🗑</button></div>'}).join('')||'<p class="center">لا توجد فرق</p>')+
    secOpts('ts')+'<div class="row"><input id="tn" placeholder="فرقة جديدة، مثال: فرقة النسور"><button class="s" onclick="addTeam()">إنشاء</button></div>'+
    '<h2>حسابات القادة</h2>'+(S.leaders.map(function(l){return'<div class="card"><div class="t">👤 '+esc(l.name)+'<small>المستخدم: '+esc(l.user)+'</small></div></div>'}).join('')||'<p class="center">لا يوجد قادة</p>')+
    '<input id="ln" placeholder="اسم القائد"><input id="lu2" placeholder="اسم المستخدم (إنجليزي بدون مسافات)" autocapitalize="none" autocomplete="off"><input id="lp2" type="password" placeholder="كلمة المرور (6+ أحرف)" autocomplete="new-password"><div class="no center">'+LE+'</div><button class="b" onclick="addLeader()">＋ إنشاء حساب قائد</button></main>';
@@ -178,7 +178,7 @@ function R(){
   var mg=MSG;MSG='';
   h=bar('إدارة الفرق والقادة',1)+'<main>'+(mg?'<p class="ok center">'+mg+'</p>':'')+'<p class="note" style="margin:0 0 6px;color:var(--red)">⚠️ الحذف نهائي. حذف الفرقة يحذف كشافيها وسجلات حضورها.</p><h2>🚩 الفرق</h2>'+
    (S.teams.map(function(t){return'<div class="st"><input id="en_'+t.id+'" value="'+esc(t.name)+'"><select id="es_'+t.id+'">'+Object.keys(SEC).map(function(k){return'<option value="'+k+'"'+((t.section||'scout')===k?' selected':'')+'>'+SEC[k][1]+'</option>'}).join('')+'</select><div class="row"><button class="b" style="margin:0;flex:1" onclick="saveTeam(\''+t.id+'\')">💾 حفظ</button><button class="s" style="color:var(--red);border-color:var(--red)" onclick="delTeam(\''+t.id+'\')">🗑 حذف الفرقة</button></div></div>'}).join('')||'<p class="center">لا توجد فرق</p>')+
-   '<h2>👤 القادة</h2>'+(S.leaders.map(function(l){return'<div class="card"><div class="t">'+esc(l.name)+'<small>المستخدم: '+esc(l.user)+'</small></div><button class="s" style="color:var(--red);border-color:var(--red)" onclick="delLeader(\''+l.id+'\')">🗑 حذف</button></div>'}).join('')||'<p class="center">لا يوجد قادة</p>')+'</main>';
+   adminChangeCard()+'<h2>👤 القادة</h2>'+(S.leaders.map(function(l){return'<div class="card"><div class="t">'+esc(l.name)+'<small>المستخدم: '+esc(l.user)+'</small></div><button class="s" style="color:var(--red);border-color:var(--red)" onclick="delLeader(\''+l.id+'\')">🗑 حذف</button></div>'}).join('')||'<p class="center">لا يوجد قادة</p>')+'</main>';
  }
  else if(V.n==='stats'){
   var d=V.d||new Date().toISOString().slice(0,10),m=d.slice(0,7),ss=S.sessions;
@@ -193,7 +193,7 @@ function R(){
  }
  else if(V.n==='leader'){
   var mine=S.teams.filter(function(t){return t.leaders.indexOf(V.l)>-1});
-  h=bar('فرقي',0,1)+'<main>'+pushCard()+pendingCards()+followCard()+S.notices.filter(function(n){return n.to===V.l&&!n.read}).map(function(n){return'<div class="card" style="background:#fff8e1;border-color:#f9a825;color:#000"><div class="t">🔔 '+esc(n.text)+'<small style="color:#555">'+esc(n.date.slice(0,16).replace('T',' '))+'</small></div><button class="s" style="color:#000;border-color:#000" onclick="readN(\''+n.id+'\')">تم ✓</button></div>'}).join('')+(mine.map(function(t){return'<div class="card" onclick="go({n:\'team\',t:\''+t.id+'\'})" style="cursor:pointer"><div class="t">👥 '+esc(t.name)+'<small>'+secOf(t)[1]+' · اضغط لعرض الكشافين</small></div>‹</div>'}).join('')||'<p class="center">لم يتم تعيينك في أي فرقة بعد</p>')+'</main>';
+  h=bar('فرقي',0,1)+'<main>'+alertsCard()+pushCard()+pendingCards()+followCard()+S.notices.filter(function(n){return n.to===V.l&&!n.read}).map(function(n){return'<div class="card" style="background:#fff8e1;border-color:#f9a825;color:#000"><div class="t">🔔 '+esc(n.text)+'<small style="color:#555">'+esc(n.date.slice(0,16).replace('T',' '))+'</small></div><button class="s" style="color:#000;border-color:#000" onclick="readN(\''+n.id+'\')">تم ✓</button></div>'}).join('')+(mine.map(function(t){return'<div class="card" onclick="go({n:\'team\',t:\''+t.id+'\'})" style="cursor:pointer"><div class="t">👥 '+esc(t.name)+'<small>'+secOf(t)[1]+' · اضغط لعرض الكشافين</small></div>‹</div>'}).join('')||'<p class="center">لم يتم تعيينك في أي فرقة بعد</p>')+'</main>';
  }
  else if(V.n==='team'){
   var tm=team(V.t),sc=S.scouts.filter(function(s){return s.teamId===V.t});
@@ -401,6 +401,29 @@ function scoutStats(sid,tid){
  ss.forEach(function(x){if(x.date>=lim){var r=x.records[sid];if(r==='absent')abs++;else if(r==='late')late++}});
  return{streak:streak,abs:abs,late:late,total:ss.length};
 }
+function alertKey(sid,kind,z){return kind+':'+sid+':'+(kind==='abs'?z.streak:z.late)}
+function alertsSent(){return lsGet('hz_alerts')||{}}
+function markAlert(sid,kind,z){var m=alertsSent();m[alertKey(sid,kind,z)]=Date.now();lsSet('hz_alerts',m)}
+function alertsDue(){
+ if(!AU||AU.role!=='leader')return[];
+ var sent=alertsSent(),out=[];
+ myTeams().forEach(function(t){S.scouts.filter(function(x){return x.teamId===t.id}).forEach(function(x){
+  var z=scoutStats(x.id,t.id);
+  if(z.streak>=ABS_STREAK&&!sent[alertKey(x.id,'abs',z)])out.push({s:x,t:t,z:z,kind:'abs'});
+  if(z.late>=LATE_MAX&&!sent[alertKey(x.id,'late',z)])out.push({s:x,t:t,z:z,kind:'late'});
+ })});
+ return out;
+}
+function alertsCard(){
+ var due=alertsDue();
+ if(!due.length)return'';
+ return'<div style="background:#fff4e0;border:2px solid #b26a00;border-radius:16px;padding:12px 14px;margin-bottom:12px"><div style="font-weight:800;color:#8a4b00;margin-bottom:8px">⚠️ تنبيهات تحتاج إشعار ولي الأمر ('+due.length+')</div>'+
+  due.map(function(d){
+   var msg=d.kind==='abs'?'غاب '+d.z.streak+' مرات متتالية':'تأخر '+d.z.late+' مرات خلال شهرين';
+   return'<div class="card" style="margin:0 0 8px;border-color:#b26a00"><div class="t">🧒 '+esc(d.s.name)+'<small>'+esc(d.t.name)+' — '+msg+'</small></div></div>'+
+    '<button class="b" style="margin:0 0 10px;background:#b26a00" onclick="warnScout(\''+d.s.id+'\',\''+d.kind+'\')">📨 إرسال إشعار لولي الأمر</button>';
+  }).join('')+'</div>';
+}
 function isFlag(z){return z.streak>=ABS_STREAK||z.late>=LATE_MAX}
 function myTeams(){return S.teams.filter(function(t){return AU&&(AU.role==='admin'||t.leaders.indexOf(AU.id)>-1)})}
 function followCount(){var n=0;myTeams().forEach(function(t){S.scouts.forEach(function(x){if(x.teamId===t.id&&isFlag(scoutStats(x.id,t.id)))n++})});return n}
@@ -421,7 +444,9 @@ function warnScout(id,kind){
  var head='السلام عليكم ورحمة الله،\nنلاحظ أن ال'+sec[0]+' '+sc.name+' ',tail=' ('+tn(tmo.name)+' — '+sec[1]+').';
  var m=kind==='abs'?head+'تغيّب عن '+z.streak+' حصص متتالية'+tail+'\nنرجو إفادتنا بسبب الغياب، ونطمئن عليه 🙏'
   :head+'تأخر '+z.late+' مرات خلال آخر شهرين'+tail+'\nنرجو التنبيه على أهمية الالتزام بموعد الحصة، شكراً لتعاونكم 🙏';
+ markAlert(id,kind,z);
  window.open('https://wa.me/'+norm(sc.phone)+'?text='+encodeURIComponent(m),'_blank');
+ R();
 }
 function sendNote(id){
  var x=NOTIFY.list.find(function(z){return z.id===id});if(!x)return;
@@ -479,6 +504,26 @@ async function trySync(){
 window.addEventListener('online',function(){updateNet();trySync()});
 window.addEventListener('offline',updateNet);
 setInterval(trySync,30000);
+function adminChangeCard(){
+ return'<h2>🔑 تغيير حساب المدير</h2><div class="st"><small style="margin-bottom:8px">سيُحذف حسابك الحالي نهائياً، وتُنشأ صلاحية المدير للحساب الجديد.</small><input id="ca_e" type="email" placeholder="البريد الجديد" autocapitalize="none" autocomplete="off"><input id="ca_p" type="password" placeholder="كلمة المرور الجديدة (6+ أحرف)" autocomplete="new-password"><input id="ca_p2" type="password" placeholder="تأكيد كلمة المرور" autocomplete="new-password"><button class="b" style="background:#b26a00" onclick="changeAdmin()">تبديل حساب المدير</button></div>';
+}
+async function changeAdmin(){
+ if(!AU||AU.role!=='admin')return;
+ var em=val('ca_e').toLowerCase(),pw=$('ca_p').value,pw2=$('ca_p2').value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){alert('أدخل بريداً إلكترونياً صحيحاً');return}
+ if(pw.length<6){alert('كلمة المرور 6 أحرف على الأقل');return}
+ if(pw!==pw2){alert('كلمتا المرور غير متطابقتين');return}
+ if(!confirm('سيُحذف حسابك الحالي نهائياً، وتخرج من التطبيق لتدخل بالحساب الجديد. متابعة؟'))return;
+ var tmp=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'tmp-'+uid()}});
+ var r=await tmp.auth.signUp({email:em,password:pw});
+ if(r.error||!r.data||!r.data.user){alert('تعذّر إنشاء الحساب الجديد: '+(r.error?r.error.message:'مجهول'));return}
+ var x=await sb.rpc('make_admin_self',{p_new_id:r.data.user.id,p_name:'المدير',p_username:em.split('@')[0]});
+ if(x.error){alert('تعذّر تبديل المدير: '+x.error.message+'\n(إن ظهر أن الحساب الجديد يحتاج تنظيفاً، فأخبرني)');return}
+ try{await sb.auth.signOut()}catch(e){}
+ try{Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token/.test(k))localStorage.removeItem(k)})}catch(e){}
+ lsDel('hz_user');lsDel('hz_snap');AU=null;H=[];V={n:'login'};
+ LE='تم تغيير حساب المدير. سجّل الدخول بالبريد الجديد';R();
+}
 function b64u(b){var p='='.repeat((4-b.length%4)%4),s=(b+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
 async function checkPush(){
  try{
