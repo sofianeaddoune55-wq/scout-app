@@ -10,8 +10,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="حضوري">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#1f5f2e">
+<meta name="theme-color" content="#1b5428">
+
+<!-- ====== Critical CSS: يمنع الوميض الأبيض فوراً قبل تحميل أي CSS آخر ====== -->
+<style>
+  html, body { background:#1b5428 !important; margin:0; padding:0; }
+  #splash { background:#1b5428 !important; }
+</style>
+<!-- ======================================================================== -->
+
 <style>
 :root{--bg:#eef3ec;--card:#ffffff;--tx:#17211a;--mut:#667366;--pri:#2e7d32;--pri2:#1f5f2e;--on:#fff;--bd:#dde6da;--red:#c62828;--amber:#f2a516;--hd1:#1b5428;--hd2:#2e7d32;--sh:0 1px 2px rgba(20,40,20,.06),0 4px 14px rgba(20,40,20,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f130f;--card:#192019;--tx:#e8eee6;--mut:#9aa89a;--pri:#5fb865;--pri2:#2e6b34;--on:#08140a;--bd:#2a342a;--red:#ef5350;--amber:#f2a516;--hd1:#14301a;--hd2:#1f5f2e;--sh:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.35);color-scheme:dark}}
@@ -58,9 +67,12 @@ p.center{color:var(--mut)}
 .st small{color:var(--mut);display:block;font-size:13px}
 .wa{background:#25d366;color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700}
 #net{position:fixed;bottom:0;left:0;right:0;z-index:20;max-width:560px;margin:auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#b26a00;color:#fff;font-weight:700;font-size:14px;text-align:center;display:none}
+
+/* ====== شاشة الإقلاع الداخلية: خلفية مطابقة تماماً لشاشة أندرويد ====== */
 #splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1b5428,#2e7d32);color:#fff;transition:opacity .5s ease,visibility .5s;padding:24px}
 #splash.hide{opacity:0;visibility:hidden}
 .sp-box{text-align:center;width:240px}
+/* الصورة تبدأ مخفية ثم تظهر بحجم كبير وتنتقل للأعلى */
 .sp-logo{width:140px;height:140px;display:block;margin:0 auto 8px;position:relative;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25));animation:spIn .7s cubic-bezier(.2,.9,.3,1.2) both,spFly 1s 1.5s ease-in forwards}
 .sp-check{width:76px;height:76px;display:block;margin:0 auto;position:relative;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25));animation:spIn .7s .1s cubic-bezier(.2,.9,.3,1.2) both}
 .sp-check circle{fill:#f2a516}
