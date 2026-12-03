@@ -61,7 +61,7 @@ p.center{color:var(--mut)}
 #splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1b5428,#2e7d32);color:#fff;transition:opacity .5s ease,visibility .5s;padding:24px}
 #splash.hide{opacity:0;visibility:hidden}
 .sp-box{text-align:center;width:240px}
-.sp-logo{width:96px;height:96px;display:block;margin:0 auto 8px;position:relative;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25));animation:spIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+.sp-logo{width:140px;height:140px;display:block;margin:0 auto 8px;position:relative;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25));animation:spIn .7s cubic-bezier(.2,.9,.3,1.2) both,spFly 1s 1.5s ease-in forwards}
 .sp-check{width:76px;height:76px;display:block;margin:0 auto;position:relative;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25));animation:spIn .7s .1s cubic-bezier(.2,.9,.3,1.2) both}
 .sp-check circle{fill:#f2a516}
 .sp-check path{fill:none;stroke:#1a1200;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:spDraw .5s .8s ease forwards}
@@ -70,6 +70,7 @@ p.center{color:var(--mut)}
 @keyframes spIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes spDraw{to{stroke-dashoffset:0}}
 @keyframes spUp{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes spFly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(0,-100px) scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sp-logo,.sp-check,.sp-check path,.sp-title,.sp-sub{animation:none;opacity:1;stroke-dashoffset:0}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -87,7 +88,7 @@ p.center{color:var(--mut)}
     <div class="sp-sub">تسجيل الحضور بسهولة</div>
   </div>
 </div>
-<script>setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('hide');setTimeout(function(){s.remove()},600)}},2100)</script>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('hide');setTimeout(function(){s.remove()},600)}},2400)</script>
 <div id="net"></div>
 <div id="app"></div>
 <script>
