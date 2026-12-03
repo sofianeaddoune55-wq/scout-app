@@ -61,8 +61,7 @@ p.center{color:var(--mut)}
 #splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1b5428,#2e7d32);color:#fff;transition:opacity .5s ease,visibility .5s;padding:24px}
 #splash.hide{opacity:0;visibility:hidden}
 .sp-box{text-align:center;width:240px}
-.sp-logo{width:124px;height:124px;border-radius:28px;background:#fff;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.3);animation:spIn .7s cubic-bezier(.2,.9,.3,1.2) both}
-.sp-check{width:58px;height:58px;display:block;margin:-22px auto 0;position:relative}
+.sp-check{width:76px;height:76px;display:block;margin:0 auto;position:relative;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25));animation:spIn .7s cubic-bezier(.2,.9,.3,1.2) both}
 .sp-check circle{fill:#f2a516}
 .sp-check path{fill:none;stroke:#1a1200;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:spDraw .5s .6s ease forwards}
 .sp-title{font-size:32px;font-weight:800;margin-top:16px;opacity:0;animation:spUp .5s 1s ease forwards}
@@ -70,14 +69,14 @@ p.center{color:var(--mut)}
 @keyframes spIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes spDraw{to{stroke-dashoffset:0}}
 @keyframes spUp{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.sp-logo,.sp-check path,.sp-title,.sp-sub{animation:none;opacity:1;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.sp-check,.sp-check path,.sp-title,.sp-sub{animation:none;opacity:1;stroke-dashoffset:0}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
 </head>
 <body>
-<div id="splash"><div class="sp-box"><img class="sp-logo" src="icon-192.png" alt=""><svg class="sp-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27 L22 34 L37 18"/></svg><div class="sp-title">حضوري</div><div class="sp-sub">تسجيل الحضور بسهولة</div></div></div>
-<script>setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('hide');setTimeout(function(){s.remove()},600)}},2600)</script>
+<div id="splash"><div class="sp-box"><svg class="sp-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27 L22 34 L37 18"/></svg><div class="sp-title">حضوري</div><div class="sp-sub">تسجيل الحضور بسهولة</div></div></div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('hide');setTimeout(function(){s.remove()},600)}},1900)</script>
 <div id="net"></div>
 <div id="app"></div>
 <script>
