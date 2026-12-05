@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+    match /teams/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /scouts/{id} {
+      allow read, write: if signedIn();
+    }
+    match /sessions/{id} {
+      allow read, write: if signedIn();
+    }
+  }
+}
