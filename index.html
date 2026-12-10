@@ -221,11 +221,13 @@ function R(){
    adminChangeCard()+'<h2>👤 القادة</h2>'+(S.leaders.map(function(l){return'<div class="card"><div class="t">'+esc(l.name)+'<small>المستخدم: '+esc(l.user)+'</small></div><button class="s" style="color:var(--red);border-color:var(--red)" onclick="delLeader(\''+l.id+'\')">🗑 حذف</button></div>'}).join('')||'<p class="center">لا يوجد قادة</p>')+'</main>';
  }
  else if(V.n==='stats'){
-  var d=V.d||new Date().toISOString().slice(0,10),m=d.slice(0,7),ss=S.sessions;
-  var fl=function(l,pre){return l.filter(function(x){return(x.date||'').indexOf(pre)===0})};
-  h=bar('الإحصائيات',1)+'<main><input id="sd" type="date" value="'+d+'" onchange="V.d=this.value;R()"><p class="note" style="margin:0 0 6px">اليوم: '+d+' — الشهر: '+m+'</p>'+
-   '<h2>📈 جميع الفرق</h2>'+statRow('اليوم',agg(fl(ss,d)))+statRow('الشهر',agg(fl(ss,m)))+statRow('المجموع الكلي',agg(ss))+Object.keys(SEC).map(function(k){var ts=ss.filter(function(x){var t=team(x.teamId);return t&&(t.section||'scout')===k});return'<h2>🏷 قسم '+SEC[k][1]+'</h2>'+statRow('اليوم',agg(fl(ts,d)))+statRow('الشهر',agg(fl(ts,m)))+statRow('المجموع الكلي',agg(ts))}).join('')+
-   S.teams.map(function(t){var ts=ss.filter(function(x){return x.teamId===t.id});return'<h2>🚩 '+esc(t.name)+'</h2>'+statRow('اليوم',agg(fl(ts,d)))+statRow('الشهر',agg(fl(ts,m)))+statRow('المجموع الكلي',agg(ts))}).join('')+'</main>';
+  h=bar('الإحصائيات',1)+'<main>'+statsBody(S.teams,true)+'</main>';
+ }
+ else if(V.n==='lstats'){
+  h=bar('إحصائيات فرقي',1)+'<main>'+statsBody(myTeams(),false)+'</main>';
+ }
+ else if(V.n==='prayer'){
+  h=bar('تنبيه صلاة العشاء',1)+'<main>'+prayBody()+'</main>';
  }
  else if(V.n==='assign'){
   var t=team(V.t);
@@ -233,7 +235,7 @@ function R(){
  }
  else if(V.n==='leader'){
   var mine=S.teams.filter(function(t){return t.leaders.indexOf(V.l)>-1});
-  h=bar('فرقي',0,1)+'<main>'+alertsCard()+pushCard()+pendingCards()+followCard()+S.notices.filter(function(n){return n.to===V.l&&!n.read}).map(function(n){return'<div class="card" style="background:#fff8e1;border-color:#f9a825;color:#000"><div class="t">🔔 '+esc(n.text)+'<small style="color:#555">'+esc(n.date.slice(0,16).replace('T',' '))+'</small></div><button class="s" style="color:#000;border-color:#000" onclick="readN(\''+n.id+'\')">تم ✓</button></div>'}).join('')+(mine.map(function(t){return'<div class="card" onclick="go({n:\'team\',t:\''+t.id+'\'})" style="cursor:pointer"><div class="t">👥 '+esc(t.name)+'<small>'+secOf(t)[1]+' · اضغط لعرض الكشافين</small></div>‹</div>'}).join('')||'<p class="center">لم يتم تعيينك في أي فرقة بعد</p>')+'</main>';
+  h=bar('فرقي',0,1)+'<main>'+alertsCard()+pushCard()+pendingCards()+followCard()+leaderBtns()+S.notices.filter(function(n){return n.to===V.l&&!n.read}).map(function(n){return'<div class="card" style="background:#fff8e1;border-color:#f9a825;color:#000"><div class="t">🔔 '+esc(n.text)+'<small style="color:#555">'+esc(n.date.slice(0,16).replace('T',' '))+'</small></div><button class="s" style="color:#000;border-color:#000" onclick="readN(\''+n.id+'\')">تم ✓</button></div>'}).join('')+(mine.map(function(t){return'<div class="card" onclick="go({n:\'team\',t:\''+t.id+'\'})" style="cursor:pointer"><div class="t">👥 '+esc(t.name)+'<small>'+secOf(t)[1]+' · اضغط لعرض الكشافين</small></div>‹</div>'}).join('')||'<p class="center">لم يتم تعيينك في أي فرقة بعد</p>')+'</main>';
  }
  else if(V.n==='team'){
   var tm=team(V.t),sc=S.scouts.filter(function(s){return s.teamId===V.t});
@@ -274,6 +276,57 @@ function R(){
   h=bar(nq?'حُفظ على الهاتف 📴':'تم حفظ الحضور ✅',1)+'<main>'+(nq?'<p class="center" style="color:#b26a00;font-weight:700">لا يوجد اتصال، سيُرسَل الحضور تلقائياً عند عودة الإنترنت. لا تحذف التطبيق قبل ذلك.</p>':'')+(NL.length?'<p class="center">أرسل إشعاراً لأولياء أمور الغائبين والمتأخرين:</p>'+NL.map(function(x){return'<div class="card"><div class="t">'+esc(x.name)+'<small>'+(x.st==='late'?'متأخر':'غائب')+'</small></div><button class="wa" style="border:0;cursor:pointer'+(x.sent?';opacity:.55':'')+'" onclick="sendNote(\''+x.id+'\')">'+(x.sent?'✓ أُرسل':'📨 واتساب')+'</button></div>'}).join(''):'<p class="center">لا يوجد غائبون أو متأخرون 🎉</p>')+'<button class="b" onclick="back()">'+(NL.every(function(x){return x.sent})?'إغلاق':'إغلاق وأرسلها لاحقاً')+'</button>'+(NL.some(function(x){return!x.sent})?'<button class="s" style="width:100%;margin-top:10px;color:var(--red);border-color:var(--red)" onclick="dropNote()">🗑 تجاهل الرسائل المتبقية</button>':'')+'</main>';
  }
  $('app').innerHTML=h;
+}
+var PERIODS=[[30,'آخر شهر'],[60,'آخر شهرين'],[180,'آخر 6 أشهر'],[365,'آخر سنة']];
+function since(p){return new Date(Date.now()-p*86400000).toISOString().slice(0,10)}
+function statsBody(list,sec){
+ var d=V.d||new Date().toISOString().slice(0,10),m=d.slice(0,7),p=V.p||365,sn=since(p);
+ var ids=list.map(function(t){return t.id});
+ var ss=S.sessions.filter(function(x){return ids.indexOf(x.teamId)>-1});
+ var on=function(l,pre){return l.filter(function(x){return(x.date||'').indexOf(pre)===0})};
+ var plbl=PERIODS.filter(function(o){return o[0]===p})[0][1];
+ var block=function(title,arr){return'<h2>'+title+'</h2>'+statRow('اليوم',agg(on(arr,d)))+statRow('الشهر',agg(on(arr,m)))+statRow(plbl,agg(arr.filter(function(x){return x.date>=sn})))+statRow('المجموع الكلي',agg(arr))};
+ var h='<input id="sd" type="date" value="'+d+'" onchange="V.d=this.value;R()">'+
+  '<select onchange="V.p=+this.value;R()" style="margin-top:8px">'+PERIODS.map(function(o){return'<option value="'+o[0]+'"'+(o[0]===p?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'+
+  '<p class="note" style="margin:6px 0">اليوم: '+d+' — الشهر: '+m+'</p>';
+ h+=block(sec?'📈 جميع الفرق':'📈 فرقي',ss);
+ if(sec)h+=Object.keys(SEC).map(function(k){return block('🏷 قسم '+SEC[k][1],ss.filter(function(x){var t=team(x.teamId);return t&&(t.section||'scout')===k}))}).join('');
+ h+=list.map(function(t){return block('🚩 '+esc(t.name),ss.filter(function(x){return x.teamId===t.id}))}).join('');
+ return h;
+}
+function leaderBtns(){
+ return'<button class="b" style="margin:0 0 10px;box-shadow:none;background:transparent;color:var(--pri);border:1.5px solid var(--pri)" onclick="go({n:\'lstats\'})">📈 إحصائيات فرقي</button>'+
+  '<button class="b" style="margin:0 0 10px;background:#b26a00" onclick="go({n:\'prayer\'})">🕌 تنبيه صلاة العشاء</button>';
+}
+function prayBody(){
+ var k=V.pd||new Date().toISOString().slice(0,10),ts=myTeams();
+ var day=(lsGet('hz_pray')||{})[k]||{};
+ var h='<p class="note" style="margin:0 0 8px">حدّد من لم يصلِّ صلاة العشاء مع الجماعة، ثم أرسل الإشعار لوليّه. الحالة تُحفظ على هذا الهاتف فقط.</p>'+
+  '<input id="pd" type="date" value="'+k+'" onchange="V.pd=this.value;R()">';
+ if(!ts.length)return h+'<p class="center">لم يتم تعيينك في أي فرقة بعد</p>';
+ ts.forEach(function(t){
+  h+='<h2>'+esc(t.name)+'</h2>';
+  h+=S.scouts.filter(function(x){return x.teamId===t.id}).map(function(s){
+   var v=day[s.id];
+   return'<div class="card att" style="flex-wrap:wrap"><div class="t"><b>'+esc(s.name)+'</b></div><div class="seg">'+
+    '<button class="'+(v==='yes'?'on':'')+'" onclick="setPray(\''+s.id+'\',\'yes\')">✓ صلّى</button>'+
+    '<button class="'+(v==='no'?'on a':'')+'" onclick="setPray(\''+s.id+'\',\'no\')">✗ لم يصلِّ</button></div>'+
+    (v==='no'?'<button class="s" style="width:100%;margin-top:8px;color:#b26a00;border-color:#b26a00" onclick="warnPray(\''+s.id+'\')">'+(day['sent:'+s.id]?'✓ أُرسل — إعادة الإرسال':'📨 إرسال إشعار لولي الأمر')+'</button>':'')+'</div>';
+  }).join('')||'<p class="center">لا يوجد كشافون</p>';
+ });
+ return h;
+}
+function setPray(sid,val){
+ var k=V.pd||new Date().toISOString().slice(0,10),p=lsGet('hz_pray')||{};
+ p[k]=p[k]||{};p[k][sid]=val;lsSet('hz_pray',p);R();
+}
+function warnPray(id){
+ var sc=S.scouts.find(function(x){return x.id===id});if(!sc)return;
+ var k=V.pd||new Date().toISOString().slice(0,10),tmo=team(sc.teamId),sec=secOf(tmo);
+ var m='السلام عليكم ورحمة الله،\nنودّ إعلامكم بأن ال'+sec[0]+' '+sc.name+' لم يصلِّ صلاة العشاء مع الجماعة بتاريخ '+k+' ('+tn(tmo.name)+' — '+sec[1]+').\nنرجو تذكيره بأهمية أداء الصلاة في جماعة، شكراً لتعاونكم 🙏';
+ var p=lsGet('hz_pray')||{};p[k]=p[k]||{};p[k]['sent:'+id]=1;lsSet('hz_pray',p);
+ window.open('https://wa.me/'+norm(sc.phone)+'?text='+encodeURIComponent(m),'_blank');
+ R();
 }
 function agg(list){var r={p:0,l:0,a:0};list.forEach(function(x){for(var k in x.records){var v=x.records[k];if(v==='late')r.l++;else if(v==='absent')r.a++;else r.p++}});r.t=r.p+r.l+r.a;return r}
 function statRow(lbl,r){
