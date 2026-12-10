@@ -224,7 +224,7 @@ function R(){
   h=bar('الإحصائيات',1)+'<main>'+statsBody(S.teams,true)+'</main>';
  }
  else if(V.n==='lstats'){
-  h=bar('إحصائيات فرقي',1)+'<main>'+statsBody(myTeams(),false)+'</main>';
+  h=bar('إحصائيات فرقتي',1)+'<main>'+statsBody(myTeams(),false)+leaderScouts()+'</main>';
  }
  else if(V.n==='prayer'){
   h=bar('تنبيه صلاة العشاء',1)+'<main>'+prayBody()+'</main>';
@@ -235,7 +235,7 @@ function R(){
  }
  else if(V.n==='leader'){
   var mine=S.teams.filter(function(t){return t.leaders.indexOf(V.l)>-1});
-  h=bar('فرقي',0,1)+'<main>'+alertsCard()+pushCard()+pendingCards()+followCard()+S.notices.filter(function(n){return n.to===V.l&&!n.read}).map(function(n){return'<div class="card" style="background:#fff8e1;border-color:#f9a825;color:#000"><div class="t">🔔 '+esc(n.text)+'<small style="color:#555">'+esc(n.date.slice(0,16).replace('T',' '))+'</small></div><button class="s" style="color:#000;border-color:#000" onclick="readN(\''+n.id+'\')">تم ✓</button></div>'}).join('')+(mine.map(function(t){return'<div class="card" onclick="go({n:\'team\',t:\''+t.id+'\'})" style="cursor:pointer"><div class="t">👥 '+esc(t.name)+'<small>'+secOf(t)[1]+' · اضغط لعرض الكشافين</small></div>‹</div>'}).join('')||'<p class="center">لم يتم تعيينك في أي فرقة بعد</p>')+leaderBtns()+'</main>';
+  h=bar('فرقي',0,1)+'<main>'+alertsCard()+pushCard()+pendingCards()+S.notices.filter(function(n){return n.to===V.l&&!n.read}).map(function(n){return'<div class="card" style="background:#fff8e1;border-color:#f9a825;color:#000"><div class="t">🔔 '+esc(n.text)+'<small style="color:#555">'+esc(n.date.slice(0,16).replace('T',' '))+'</small></div><button class="s" style="color:#000;border-color:#000" onclick="readN(\''+n.id+'\')">تم ✓</button></div>'}).join('')+(mine.map(function(t){return'<div class="card" onclick="go({n:\'team\',t:\''+t.id+'\'})" style="cursor:pointer"><div class="t">👥 '+esc(t.name)+'<small>'+secOf(t)[1]+' · اضغط لعرض الكشافين</small></div>‹</div>'}).join('')||'<p class="center">لم يتم تعيينك في أي فرقة بعد</p>')+leaderBtns()+'</main>';
  }
  else if(V.n==='team'){
   var tm=team(V.t),sc=S.scouts.filter(function(s){return s.teamId===V.t});
@@ -289,14 +289,43 @@ function statsBody(list,sec){
  var h='<input id="sd" type="date" value="'+d+'" onchange="V.d=this.value;R()">'+
   '<select onchange="V.p=+this.value;R()" style="margin-top:8px">'+PERIODS.map(function(o){return'<option value="'+o[0]+'"'+(o[0]===p?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'+
   '<p class="note" style="margin:6px 0">اليوم: '+d+' — الشهر: '+m+'</p>';
- if(sec)h+=block('📈 جميع الفرق',ss);
+ if(sec)h+=block('📈 جميع الفرق',ss);else h='<h2>📈 إحصائيات فرقتي</h2>'+h;
  if(sec)h+=Object.keys(SEC).map(function(k){return block('🏷 قسم '+SEC[k][1],ss.filter(function(x){var t=team(x.teamId);return t&&(t.section||'scout')===k}))}).join('');
  h+=list.map(function(t){return block('🚩 '+esc(t.name),ss.filter(function(x){return x.teamId===t.id}))}).join('');
  return h;
 }
+function scoutStatsP(sid,tid,days){
+ var sn=since(days),abs=0,late=0;
+ S.sessions.forEach(function(x){
+  if(x.teamId!==tid||!x.records||x.records[sid]===undefined||x.date<sn)return;
+  if(x.records[sid]==='absent')abs++;else if(x.records[sid]==='late')late++;
+ });
+ return{abs:abs,late:late};
+}
+function leaderScouts(){
+ var days=V.p||365,h='<h2>👥 الكشافون</h2><input id="ls" placeholder="🔍 ابحث عن اسم الكشاف" autocomplete="off" oninput="lsFilter(this.value)">';
+ myTeams().forEach(function(t){
+  var rows=S.scouts.filter(function(x){return x.teamId===t.id});
+  h+='<div class="ls-grp"><h3 style="margin:12px 0 6px">'+esc(t.name)+'</h3>'+(rows.map(function(s){
+   var z=scoutStatsP(s.id,t.id,days),f=scoutStats(s.id,t.id),fa=f.streak>=ABS_STREAK,fl=f.late>=LATE_MAX;
+   return'<div class="card ls-row" data-n="'+esc(arN(s.name))+'" style="flex-wrap:wrap'+((fa||fl)?';border-color:#b26a00':'')+'"><div class="t">'+esc(s.name)+'<small>غيابات: '+z.abs+' · تأخرات: '+z.late+'</small></div>'+
+    (fa?'<button class="s" style="width:100%;margin-top:6px;color:#b26a00;border-color:#b26a00" onclick="warnScout(\''+s.id+'\',\'abs\')">⚠️ غاب '+f.streak+' مرات متتالية — إرسال استفسار</button>':'')+
+    (fl?'<button class="s" style="width:100%;margin-top:6px;color:#b26a00;border-color:#b26a00" onclick="warnScout(\''+s.id+'\',\'late\')">⏰ تأخر '+f.late+' مرات — إرسال تنبيه</button>':'')+'</div>';
+  }).join('')||'<p class="center">لا يوجد كشافون</p>')+'</div>';
+ });
+ return h;
+}
+function lsFilter(v){
+ var q=arN(v);
+ document.querySelectorAll('.ls-grp').forEach(function(g){
+  var any=false;
+  g.querySelectorAll('.ls-row').forEach(function(r){var ok=!q||r.getAttribute('data-n').indexOf(q)>-1;r.style.display=ok?'':'none';if(ok)any=true});
+  g.style.display=any?'':'none';
+ });
+}
 function leaderBtns(){
  return'<button class="b" style="margin:12px 0 10px;background:#b26a00" onclick="go({n:\'prayer\'})">🕌 تنبيه صلاة العشاء</button>'+
-  '<button class="b" style="margin:0 0 10px;box-shadow:none;background:transparent;color:var(--pri);border:1.5px solid var(--pri)" onclick="go({n:\'lstats\'})">📈 إحصائيات فرقي</button>';
+  '<button class="b" style="margin:0 0 10px;box-shadow:none;background:transparent;color:var(--pri);border:1.5px solid var(--pri)" onclick="go({n:\'lstats\'})">📈 إحصائيات فرقتي</button>';
 }
 function arN(x){return String(x||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
 function prayBody(){
